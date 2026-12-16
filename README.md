@@ -4,7 +4,7 @@ TypeScript for named, demand-driven incremental computation. The ES2022
 modules have no runtime dependencies and run in browsers and Node.js.
 
 ```ts
-import { Engine } from "adapton-ts";
+import { Engine } from "@adapton/core";
 
 const g = new Engine({ history: true });
 const x = g.cell("input", 20);
@@ -27,6 +27,18 @@ and reserve parentheses for names composed with `within`.
 History is optional. The engine records six operation counts in timed spans.
 There is no graph garbage collector. Keep browser runs bounded and consider
 a worker for large experiments. A history snapshot copies all three streams.
+
+## Install v0.1.0
+
+This release targets [Adapton consensus v4](https://github.com/Adapton/adapton-consensus/tree/v4).
+
+Build the tagged source with Node.js 22 and install its tarball in your project.
+
+```sh
+git clone --branch v0.1.0 --depth 1 https://github.com/Adapton/adapton-ts.git adapton-ts
+(cd adapton-ts && npm ci && npm pack)
+npm install ./adapton-ts/adapton-core-0.1.0.tgz
+```
 
 ## Crossover plots
 

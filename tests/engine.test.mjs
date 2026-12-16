@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Engine } from "adapton-ts";
-import { runExperiment } from "adapton-ts/experiments";
+import { Engine } from "@adapton/core";
+import { runExperiment } from "@adapton/core/experiments";
 
 for (const history of [true, false]) {
   test("Projected reads and repair, logging " + history, () => {
