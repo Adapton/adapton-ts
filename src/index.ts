@@ -83,6 +83,18 @@ export function structuralEqual(a: unknown, b: unknown): boolean {
   if (proto !== Object.getPrototypeOf(b)) return false;
   if (Array.isArray(a)) {
     if (!Array.isArray(b) || a.length !== b.length) return false;
+    // Reject early differences before ownKeys allocates every index string.
+    // Bound the scan for sparse arrays. Leave distinct objects to the full
+    // comparison below so nested arrays are never traversed twice.
+    for (let i = 0; i < Math.min(a.length, 32); i++) {
+      const present = Object.hasOwn(a, i);
+      if (present !== Object.hasOwn(b, i)) return false;
+      if (!present) break;
+      const x = a[i], y = b[i];
+      if (Object.is(x, y)) continue;
+      if (!x || !y || typeof x !== "object" || typeof y !== "object") return false;
+      break;
+    }
   } else if (proto !== Object.prototype && proto !== null) return false;
   const keys = Reflect.ownKeys(a);
   return (

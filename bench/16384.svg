@@ -28,35 +28,35 @@ text {font:18px system-ui,sans-serif;fill:var(--ink)}
 <text transform="translate(23 306) rotate(-90)" text-anchor="middle">Total time (ms)</text>
 <text x="508" y="565" text-anchor="middle">Edits after initial demand</text>
 <path class="s0" stroke="#c2410c" stroke-width="3.5" stroke-dasharray="9 6" d="M92 70h40"/><text x="140" y="76">Full sort from scratch</text>
-<polyline class="s0" stroke="#c2410c" stroke-width="3.5" stroke-dasharray="9 6" points="92,483.02 144,466.52 196,437.19 300,407.84 508,316.59 924,153.35" fill="none"/>
-<circle class="s0" stroke="#c2410c" stroke-width="3.5" cx="92" cy="483.02" r="3" fill="var(--paper)"/>
-<circle class="s0" stroke="#c2410c" stroke-width="3.5" cx="144" cy="466.52" r="3" fill="var(--paper)"/>
-<circle class="s0" stroke="#c2410c" stroke-width="3.5" cx="196" cy="437.19" r="3" fill="var(--paper)"/>
-<circle class="s0" stroke="#c2410c" stroke-width="3.5" cx="300" cy="407.84" r="3" fill="var(--paper)"/>
-<circle class="s0" stroke="#c2410c" stroke-width="3.5" cx="508" cy="316.59" r="3" fill="var(--paper)"/>
-<circle class="s0" stroke="#c2410c" stroke-width="3.5" cx="924" cy="153.35" r="3" fill="var(--paper)"/>
+<polyline class="s0" stroke="#c2410c" stroke-width="3.5" stroke-dasharray="9 6" points="92,484.98 144,467.10 196,446.01 300,405.74 508,324.30 924,163.76" fill="none"/>
+<circle class="s0" stroke="#c2410c" stroke-width="3.5" cx="92" cy="484.98" r="3" fill="var(--paper)"/>
+<circle class="s0" stroke="#c2410c" stroke-width="3.5" cx="144" cy="467.10" r="3" fill="var(--paper)"/>
+<circle class="s0" stroke="#c2410c" stroke-width="3.5" cx="196" cy="446.01" r="3" fill="var(--paper)"/>
+<circle class="s0" stroke="#c2410c" stroke-width="3.5" cx="300" cy="405.74" r="3" fill="var(--paper)"/>
+<circle class="s0" stroke="#c2410c" stroke-width="3.5" cx="508" cy="324.30" r="3" fill="var(--paper)"/>
+<circle class="s0" stroke="#c2410c" stroke-width="3.5" cx="924" cy="163.76" r="3" fill="var(--paper)"/>
 <path class="s1" stroke="#82b9ef" stroke-width="3.5" d="M370 70h40"/><text x="418" y="76">DCG · first 256</text>
-<polyline class="s1" stroke="#82b9ef" stroke-width="3.5" points="92,491.18 144,489.86 196,488.43 300,483.44 508,478.65 924,466.22" fill="none"/>
-<circle class="s1" stroke="#82b9ef" stroke-width="3.5" cx="92" cy="491.18" r="3" fill="var(--paper)"/>
-<circle class="s1" stroke="#82b9ef" stroke-width="3.5" cx="144" cy="489.86" r="3" fill="var(--paper)"/>
-<circle class="s1" stroke="#82b9ef" stroke-width="3.5" cx="196" cy="488.43" r="3" fill="var(--paper)"/>
-<circle class="s1" stroke="#82b9ef" stroke-width="3.5" cx="300" cy="483.44" r="3" fill="var(--paper)"/>
-<circle class="s1" stroke="#82b9ef" stroke-width="3.5" cx="508" cy="478.65" r="3" fill="var(--paper)"/>
-<circle class="s1" stroke="#82b9ef" stroke-width="3.5" cx="924" cy="466.22" r="3" fill="var(--paper)"/>
+<polyline class="s1" stroke="#82b9ef" stroke-width="3.5" points="92,489.83 144,491.23 196,490.49 300,490.62 508,483.69 924,485.64" fill="none"/>
+<circle class="s1" stroke="#82b9ef" stroke-width="3.5" cx="92" cy="489.83" r="3" fill="var(--paper)"/>
+<circle class="s1" stroke="#82b9ef" stroke-width="3.5" cx="144" cy="491.23" r="3" fill="var(--paper)"/>
+<circle class="s1" stroke="#82b9ef" stroke-width="3.5" cx="196" cy="490.49" r="3" fill="var(--paper)"/>
+<circle class="s1" stroke="#82b9ef" stroke-width="3.5" cx="300" cy="490.62" r="3" fill="var(--paper)"/>
+<circle class="s1" stroke="#82b9ef" stroke-width="3.5" cx="508" cy="483.69" r="3" fill="var(--paper)"/>
+<circle class="s1" stroke="#82b9ef" stroke-width="3.5" cx="924" cy="485.64" r="3" fill="var(--paper)"/>
 <path class="s2" stroke="#3874d6" stroke-width="3.5" d="M582 70h40"/><text x="630" y="76">DCG · first 10%</text>
-<polyline class="s2" stroke="#3874d6" stroke-width="3.5" points="92,484.37 144,480.18 196,478.85 300,466.95 508,447.51 924,397.88" fill="none"/>
-<circle class="s2" stroke="#3874d6" stroke-width="3.5" cx="92" cy="484.37" r="3" fill="var(--paper)"/>
-<circle class="s2" stroke="#3874d6" stroke-width="3.5" cx="144" cy="480.18" r="3" fill="var(--paper)"/>
-<circle class="s2" stroke="#3874d6" stroke-width="3.5" cx="196" cy="478.85" r="3" fill="var(--paper)"/>
-<circle class="s2" stroke="#3874d6" stroke-width="3.5" cx="300" cy="466.95" r="3" fill="var(--paper)"/>
-<circle class="s2" stroke="#3874d6" stroke-width="3.5" cx="508" cy="447.51" r="3" fill="var(--paper)"/>
-<circle class="s2" stroke="#3874d6" stroke-width="3.5" cx="924" cy="397.88" r="3" fill="var(--paper)"/>
+<polyline class="s2" stroke="#3874d6" stroke-width="3.5" points="92,486.97 144,480.61 196,480.24 300,482.49 508,479.02 924,469.11" fill="none"/>
+<circle class="s2" stroke="#3874d6" stroke-width="3.5" cx="92" cy="486.97" r="3" fill="var(--paper)"/>
+<circle class="s2" stroke="#3874d6" stroke-width="3.5" cx="144" cy="480.61" r="3" fill="var(--paper)"/>
+<circle class="s2" stroke="#3874d6" stroke-width="3.5" cx="196" cy="480.24" r="3" fill="var(--paper)"/>
+<circle class="s2" stroke="#3874d6" stroke-width="3.5" cx="300" cy="482.49" r="3" fill="var(--paper)"/>
+<circle class="s2" stroke="#3874d6" stroke-width="3.5" cx="508" cy="479.02" r="3" fill="var(--paper)"/>
+<circle class="s2" stroke="#3874d6" stroke-width="3.5" cx="924" cy="469.11" r="3" fill="var(--paper)"/>
 <path class="s3" stroke="#173a80" stroke-width="3.5" d="M798 70h40"/><text x="846" y="76">DCG · all</text>
-<polyline class="s3" stroke="#173a80" stroke-width="3.5" points="92,481.52 144,464.83 196,446.91 300,408.39 508,334.23 924,161.70" fill="none"/>
-<circle class="s3" stroke="#173a80" stroke-width="3.5" cx="92" cy="481.52" r="3" fill="var(--paper)"/>
-<circle class="s3" stroke="#173a80" stroke-width="3.5" cx="144" cy="464.83" r="3" fill="var(--paper)"/>
-<circle class="s3" stroke="#173a80" stroke-width="3.5" cx="196" cy="446.91" r="3" fill="var(--paper)"/>
-<circle class="s3" stroke="#173a80" stroke-width="3.5" cx="300" cy="408.39" r="3" fill="var(--paper)"/>
-<circle class="s3" stroke="#173a80" stroke-width="3.5" cx="508" cy="334.23" r="3" fill="var(--paper)"/>
-<circle class="s3" stroke="#173a80" stroke-width="3.5" cx="924" cy="161.70" r="3" fill="var(--paper)"/>
+<polyline class="s3" stroke="#173a80" stroke-width="3.5" points="92,481.65 144,479.92 196,472.41 300,463.54 508,442.27 924,414.43" fill="none"/>
+<circle class="s3" stroke="#173a80" stroke-width="3.5" cx="92" cy="481.65" r="3" fill="var(--paper)"/>
+<circle class="s3" stroke="#173a80" stroke-width="3.5" cx="144" cy="479.92" r="3" fill="var(--paper)"/>
+<circle class="s3" stroke="#173a80" stroke-width="3.5" cx="196" cy="472.41" r="3" fill="var(--paper)"/>
+<circle class="s3" stroke="#173a80" stroke-width="3.5" cx="300" cy="463.54" r="3" fill="var(--paper)"/>
+<circle class="s3" stroke="#173a80" stroke-width="3.5" cx="508" cy="442.27" r="3" fill="var(--paper)"/>
+<circle class="s3" stroke="#173a80" stroke-width="3.5" cx="924" cy="414.43" r="3" fill="var(--paper)"/>
 </svg>

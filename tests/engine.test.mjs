@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Engine } from "@adapton/core";
+import { Engine, structuralEqual } from "@adapton/core";
 import { runExperiment } from "@adapton/core/experiments";
 
 for (const history of [true, false]) {
@@ -93,4 +93,24 @@ test("An executing thunk cannot replace itself", () => {
   const g = new Engine();
   const t = g.thunk("self", 1, () => g.thunk("self", 2, () => 0));
   assert.throws(() => g.force(t), /active thunk/);
+});
+
+test("array equality preserves structural and own-key semantics", () => {
+  assert.equal(structuralEqual([NaN, 0], [NaN, -0]), false);
+  assert.equal(structuralEqual([[{ x: 1 }]], [[{ x: 1 }]]), true);
+  assert.equal(structuralEqual([, 1], [undefined, 1]), false);
+  assert.equal(structuralEqual([, 1], [, 2]), false);
+  const a = Array(64).fill(1);
+  assert.equal(structuralEqual(a, a.with(63, 2)), false);
+  const extra = Symbol();
+  assert.equal(structuralEqual(a, Object.assign([...a], { [extra]: 1 })), false);
+  assert.equal(structuralEqual(a, Object.defineProperty([...a], "x", { value: 1 })), false);
+  assert.equal(structuralEqual(Array(2 ** 31), Array(2 ** 31)), true);
+});
+
+test("an early primitive mismatch avoids enumerating array keys", () => {
+  const values = new Proxy([1, 2, 3], {
+    ownKeys() { throw new Error("unexpected enumeration"); },
+  });
+  assert.equal(structuralEqual(values, [1, 4, 3]), false);
 });
