@@ -42,8 +42,8 @@ npm install ./adapton-ts/adapton-core-0.1.0.tgz
 
 ## Crossover plots
 
-For 32,768 values and 16 edits, the DCG ran 1.05× as fast as repeated sorting for **full output**
-(135.08 vs 141.24 ms). Requesting just the first 256 took 10.54 ms.
+For 32,768 values and 16 edits, the DCG ran 3.92× as fast as repeated sorting for **full output**
+(35.59 vs 139.43 ms). Requesting just the first 256 took 6.24 ms.
 
 Each point includes the initial demand and all subsequent edits and demands.
 The dashed orange line sorts the whole input from scratch each time.
@@ -63,10 +63,10 @@ crossover through edit 16. The last four columns are total milliseconds at edit 
 
 | Values | First 256 | First 10% | All | Sort ms | 256 ms | 10% ms | All ms |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| 4,096 | 1 | 0 | — | 13.49 | 4.19 | 4.43 | 14.24 |
-| 8,192 | 0 | 1 | 1 | 30.72 | 5.17 | 9.02 | 25.98 |
-| 16,384 | 0 | 0 | 2 | 66.12 | 7.46 | 20.27 | 64.56 |
-| 32,768 | 0 | 0 | 8 | 141.24 | 10.54 | 41.15 | 135.08 |
+| 4,096 | 0 | 0 | 1 | 12.80 | 1.52 | 1.88 | 3.90 |
+| 8,192 | 0 | 0 | 1 | 28.23 | 2.23 | 3.48 | 7.45 |
+| 16,384 | 0 | 0 | 1 | 64.17 | 3.82 | 6.92 | 17.17 |
+| 32,768 | 0 | 0 | 1 | 139.43 | 6.24 | 14.03 | 35.59 |
 
 This [benchmark](bench/) uses a balanced merge tree with 256-value leaves.
 It follows the [Rust crossover plots](https://github.com/Adapton/adapton-rs#crossover-plots)
