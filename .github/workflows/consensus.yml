@@ -29,3 +29,24 @@ jobs:
           npm ci
           npm test
           python3 tests/check.py ../consensus | tee -a "$GITHUB_STEP_SUMMARY"
+          npm pack
+          mkdir "$RUNNER_TEMP/consumer"
+          npm install --prefix "$RUNNER_TEMP/consumer" "$PWD/adapton-core-0.1.0.tgz"
+          cd "$RUNNER_TEMP/consumer"
+          node --input-type=module -e 'import { Engine } from "@adapton/core"; new Engine()'
+  tag:
+    needs: consensus
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.event.before == '00fc6d16058ab82147eb6802e41a82838cb64fcf' &&
+      startsWith(github.event.head_commit.message, 'Release v0.1.0 for consensus v4')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create v0.1.0 on the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref=refs/tags/v0.1.0 -f sha="$GITHUB_SHA"

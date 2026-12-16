@@ -1,5 +1,5 @@
 {
-  "name": "adapton-ts",
+  "name": "@adapton/core",
   "version": "0.1.0",
   "description": "Named incremental computation and explicit demand in TypeScript",
   "license": "Apache-2.0",
@@ -24,5 +24,14 @@
   },
   "devDependencies": {
     "typescript": "5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Adapton/adapton-ts.git"
+  },
+  "homepage": "https://github.com/Adapton/adapton-ts",
+  "bugs": "https://github.com/Adapton/adapton-ts/issues",
+  "publishConfig": {
+    "access": "public"
   }
 }
