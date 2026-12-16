@@ -78,3 +78,19 @@ test("Browser experiment API produces JSON histories", () => {
     history.events.some((e) => e.span === "repair" && e.counts?.length === 6),
   );
 });
+
+test("Symbol properties participate in repair", () => {
+  const g = new Engine();
+  const key = Symbol("field");
+  const x = g.cell("x", { [key]: 1 });
+  const t = g.thunk("read", x, () => g.get(x)[key]);
+  assert.equal(g.force(t), 1);
+  g.put(x, { [key]: 2 });
+  assert.equal(g.force(t), 2);
+});
+
+test("An executing thunk cannot replace itself", () => {
+  const g = new Engine();
+  const t = g.thunk("self", 1, () => g.thunk("self", 2, () => 0));
+  assert.throws(() => g.force(t), /active thunk/);
+});

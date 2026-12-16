@@ -84,9 +84,9 @@ export function structuralEqual(a: unknown, b: unknown): boolean {
   if (Array.isArray(a)) {
     if (!Array.isArray(b) || a.length !== b.length) return false;
   } else if (proto !== Object.prototype && proto !== null) return false;
-  const keys = Object.keys(a);
+  const keys = Reflect.ownKeys(a);
   return (
-    keys.length === Object.keys(b).length &&
+    keys.length === Reflect.ownKeys(b).length &&
     keys.every(
       (k) =>
         Object.hasOwn(b, k) &&
@@ -326,6 +326,8 @@ export class Engine {
       : old!;
     if (changed) {
       if (old) {
+        if (this.frames.includes(old))
+          throw new Error("Cannot replace active thunk " + x);
         for (const e of this.incoming.get(x) ?? []) {
           if (
             e.kind === "put" &&

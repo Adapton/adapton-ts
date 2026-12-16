@@ -50,7 +50,7 @@ Only the test runner uses Node file APIs.
 
 ```sh
 git clone https://github.com/Adapton/adapton-consensus.git ../consensus
-git -C ../consensus checkout db1d6eec3a7b597cdb40956d34e5b89cebe279af
+git -C ../consensus checkout 13f25038fbc65cb9e0bd8f425cfeee2b8fafd87b
 npm ci
 npm test
 python3 tests/check.py ../consensus
@@ -74,5 +74,5 @@ apply the same 24 edits. One edits the input tree directly and the other
 edits the list that feeds it. The checker compares all 25 outputs per
 mode, the full normalized history, span placement and operation counts.
 
-CI follows `consensus-ref`. While that checkout is v3, a second step
-checks all five experiments at the pinned v4 revision above.
+CI follows `consensus-ref`. It requires v4 and verifies all five
+experiment names and modes before comparing results.
