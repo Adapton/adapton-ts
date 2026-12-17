@@ -3,10 +3,11 @@ import { readFileSync } from "node:fs";
 import { deepStrictEqual } from "node:assert";
 
 function merge(a,b,k) {
-  const result = [];
+  const n = Math.min(k,a.length+b.length);
+  const result = new Array(n);
   let i=0, j=0;
-  while (result.length<k && (i<a.length || j<b.length))
-    result.push(j===b.length || (i<a.length && a[i]<=b[j]) ? a[i++] : b[j++]);
+  for (let h=0;h<n;h++)
+    result[h]=j===b.length || (i<a.length && a[i]<=b[j]) ? a[i++] : b[j++];
   return result;
 }
 const compare = (a,b) => a-b;

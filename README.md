@@ -42,8 +42,11 @@ npm install ./adapton-ts/adapton-core-0.1.0.tgz
 
 ## Crossover plots
 
-For 32,768 values and 16 edits, the DCG ran 3.92× as fast as repeated sorting for **full output**
-(35.59 vs 139.43 ms). Requesting just the first 256 took 6.24 ms.
+For 32,768 values and 16 edits, the DCG produced **full output** in
+26.48 ms versus 136.69 ms for repeated sorting (5.16× speedup).
+Requesting just the first 256 took 6.48 ms.
+[Report 013](https://adapton.github.io/adapton-reports/013/#cumulative)
+compares the original and revised merge strategies in a separate run.
 
 Each point includes the initial demand and all subsequent edits and demands.
 The dashed orange line sorts the whole input from scratch each time.
@@ -63,10 +66,10 @@ crossover through edit 16. The last four columns are total milliseconds at edit 
 
 | Values | First 256 | First 10% | All | Sort ms | 256 ms | 10% ms | All ms |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| 4,096 | 0 | 0 | 1 | 12.80 | 1.52 | 1.88 | 3.90 |
-| 8,192 | 0 | 0 | 1 | 28.23 | 2.23 | 3.48 | 7.45 |
-| 16,384 | 0 | 0 | 1 | 64.17 | 3.82 | 6.92 | 17.17 |
-| 32,768 | 0 | 0 | 1 | 139.43 | 6.24 | 14.03 | 35.59 |
+| 4,096 | 0 | 0 | 0 | 13.71 | 1.42 | 2.38 | 3.01 |
+| 8,192 | 0 | 1 | 0 | 33.97 | 3.03 | 2.85 | 5.45 |
+| 16,384 | 0 | 0 | 0 | 82.95 | 3.29 | 7.79 | 11.95 |
+| 32,768 | 0 | 0 | 1 | 136.69 | 6.48 | 9.59 | 26.48 |
 
 This [benchmark](bench/) uses a balanced merge tree with 256-value leaves.
 It follows the [Rust crossover plots](https://github.com/Adapton/adapton-rs#crossover-plots)
@@ -77,10 +80,13 @@ and reuse. Only the full-output comparison asks both strategies for the same res
 <details>
 <summary>Method, raw timings and reproduction</summary>
 
-Each leaf sorts its block. Each internal thunk merges up to the requested
-prefix length. Each edit replaces one block with a copy whose first value is
+Each leaf sorts its block. Each internal thunk preallocates an array
+of the smaller of the requested length and the combined child lengths.
+It fills the array from left to right, choosing the smaller next value
+from the two sorted children.
+Each edit replaces one block with a copy whose first value is
 a new minimum. This changes every requested prefix. The baseline uses
-Array.sort with numeric comparison. Both start with prepared blocks and edits.
+`Array.sort` with numeric comparison. Both start with prepared blocks and edits.
 Timing includes applying edits and retaining each output, excludes input
 generation and verification, and uses history off. Every prefix was checked
 element for element against the corresponding fresh sort after timing.
@@ -91,7 +97,6 @@ Each checkpoint starts a fresh graph. Input values follow the Park–Miller
 recurrence (multiplier 48271). Edit i, starting at zero, writes −i−1 to
 block (11 + 37i) modulo the block count. The 10% demand rounds down.
 [Raw nanoseconds](bench/samples.csv) include runtime and GC noise.
-
 
 Measured on a shared Linux Xeon Platinum 8573C host with Node 24.24.0.
 Use these results for comparisons within this port. Near ties can change
