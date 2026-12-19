@@ -28,16 +28,14 @@ History is optional. The engine records six operation counts in timed spans.
 There is no graph garbage collector. Keep browser runs bounded and consider
 a worker for large experiments. A history snapshot copies all three streams.
 
-## Install v0.1.0
+## Install from source
 
-This release targets [Adapton consensus v4](https://github.com/Adapton/adapton-consensus/tree/v4).
-
-Build the tagged source with Node.js 22 and install its tarball in your project.
+Build the source with Node.js 22 and install its tarball in your project.
 
 ```sh
-git clone --branch v0.1.0 --depth 1 https://github.com/Adapton/adapton-ts.git adapton-ts
+git clone --depth 1 https://github.com/Adapton/adapton-ts.git adapton-ts
 (cd adapton-ts && npm ci && npm pack)
-npm install ./adapton-ts/adapton-core-0.1.0.tgz
+npm install ./adapton-ts/adapton-core-*.tgz
 ```
 
 ## Crossover plots
@@ -74,7 +72,7 @@ crossover through edit 16. The last four columns are total milliseconds at edit 
 This [benchmark](bench/) uses a balanced merge tree with 256-value leaves.
 It follows the [Rust crossover plots](https://github.com/Adapton/adapton-rs#crossover-plots)
 in presentation. The fixed blocks and point replacements differ from report 94
-and the v4 consensus experiments. Prefix comparisons combine reduced demand
+and the shared consensus experiments. Prefix comparisons combine reduced demand
 and reuse. Only the full-output comparison asks both strategies for the same result.
 
 <details>
@@ -132,6 +130,15 @@ Only the test runner uses Node file APIs.
 
 ## Verify
 
+CI uses [`consensus-ref`](consensus-ref) to select the [adapton-consensus](https://github.com/Adapton/adapton-consensus) checkout.
+Run the shared experiments with that checkout to reproduce the check. The checker compares
+outputs with fresh computations and normalized DCG histories with the standard.
+Timing and crossover points are measured separately.
+
+This port is a **Secondary** member. Once the Core implementations agree on a change,
+Secondary ports can advance independently by updating their reference and rerunning the checks.
+See the [adoption process](https://github.com/Adapton/adapton-consensus/blob/main/WORKFLOW.md) and [member status](https://github.com/Adapton/adapton-consensus/blob/main/members.json).
+
 ```sh
 git clone https://github.com/Adapton/adapton-consensus.git ../consensus
 git -C ../consensus checkout "$(cat consensus-ref)"
@@ -147,19 +154,3 @@ histories and all outputs against the standard and from-scratch oracles.
 Algorithms adapted from [adapton-ml](https://github.com/Adapton/adapton-ml)
 and the [consensus drivers](https://github.com/Adapton/adapton-consensus).
 Licensed under Apache-2.0.
-
-## Consensus v6
-
-Version 6 retains five experiments. The two tree-based sorts replace the
-original linear-scan merge sort, which remains available for v3. In
-`mergesort-tree` and `mergesort-list`, the reduction sorts each leaf
-chunk and lazily merges the two streams at each separator. Both modes
-apply the same 24 edits. One edits the input tree directly and the other
-edits the list that feeds it. The checker compares all 25 outputs per
-mode, the full normalized history, span placement and operation counts.
-
-CI follows `consensus-ref`. Version 6 also checks two rename histories
-and the six-slot scope trace. The full check runs 155 bounded chunking
-configurations through the TypeScript engine, comparing all 4,499 demand
-outputs and normalized history fingerprints with the shared standard.
-No timing threshold applies.
