@@ -114,3 +114,19 @@ test("an early primitive mismatch avoids enumerating array keys", () => {
   });
   assert.equal(structuralEqual(values, [1, 4, 3]), false);
 });
+
+test("a quiet sibling retains only its current reader", () => {
+  const g = new Engine();
+  const x = g.cell("x", 0), y = g.cell("y", 0);
+  const sum = g.thunk("sum", [x, y], () => g.get(x) + g.get(y));
+  const root = g.thunk("root", sum, () => g.force(sum));
+  assert.equal(g.force(root), 0);
+  for (let i = 1; i <= 100; i++) {
+    g.put(x, i % 2);
+    assert.equal(g.force(root), i % 2);
+    const readers = [...g.incoming.values()].reduce((n, set) => n + set.size, 0);
+    assert.equal(readers, 3);
+  }
+  g.put(y, 7);
+  assert.equal(g.force(root), 7);
+});
