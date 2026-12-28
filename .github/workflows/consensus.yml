@@ -35,6 +35,7 @@ jobs:
           npm ci
           npm test
           python3 tests/standing.py ../consensus
+          python3 tests/v8.py ../consensus
           python3 tests/check.py ../consensus | tee -a "$GITHUB_STEP_SUMMARY"
           npm pack
           mkdir "$RUNNER_TEMP/consumer"
