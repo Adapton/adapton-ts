@@ -27,13 +27,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Require consensus v7
-        run: test "$(cat consensus/standard/VERSION)" = 7
+      - name: Require consensus v9
+        run: test "$(cat consensus/standard/VERSION)" = 9
       - working-directory: self
         shell: bash
         run: |
           npm ci
           npm test
+          python3 tests/standing.py ../consensus
           python3 tests/check.py ../consensus | tee -a "$GITHUB_STEP_SUMMARY"
           npm pack
           mkdir "$RUNNER_TEMP/consumer"

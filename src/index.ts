@@ -39,7 +39,16 @@ type EdgeSnapshot = {
   metaTimes: number | [number, number];
   action: { type: string; value?: string; thunk?: string; projection?: string };
 };
+type Sample = { id: NodeId; ready: boolean; value: unknown };
+export interface Checkpoint {
+  eventCount: number;
+  previousEventCount: number | null;
+  root: NodeId;
+  comparisons: { before: NodeId | null; after: NodeId; kind: string; relation: string }[];
+}
+
 export interface History {
+  checkpoints?: Checkpoint[];
   events: Event[];
   nodes: { metaTime: number; nodeId: NodeId; node: Snapshot }[];
   edges: { metaTime: number; edgeId: number; edge: EdgeSnapshot }[];
@@ -115,6 +124,10 @@ export class Engine {
   private readonly logging: boolean;
   private readonly equal: (a: unknown, b: unknown) => boolean;
   private readonly show: (x: unknown) => string;
+  private readonly repairStats = [0, 0, 0, 0];
+  countsV8(): number[] { return [...this.totals, ...this.repairStats]; }
+  resetStats(): void { this.totals.fill(0); this.repairStats.fill(0); }
+
   private readonly totals: Counts = [0, 0, 0, 0, 0, 0];
   private scope = "";
   private time = 0;
@@ -208,6 +221,7 @@ export class Engine {
   force<T>(t: Thunk<T>): T {
     const result = this.demand(this.lookup(t.name));
     this.totals[2]++;
+    if (this.logging && !this.frames.length) this.pending = t.name;
     return result as T;
   }
 
@@ -291,6 +305,10 @@ export class Engine {
     n.trace = [];
   }
   private mark(e: Edge, dirty: boolean) {
+    if (e.source !== top) {
+      const i = dirty ? 0 : 1;
+      this.repairStats[i] = this.repairStats[i]! + 1;
+    }
     e.dirty = dirty;
     this.event(dirty ? "edgeSignaled" : "edgeAligned", { edgeId: e.id });
     this.logEdge(e);
@@ -369,6 +387,7 @@ export class Engine {
     do {
       for (const e of n.trace) {
         if (!e.dirty) continue;
+        this.repairStats[3] = this.repairStats[3]! + 1;
         const target = this.lookup(e.target[0]);
         // Recursive repair may overwrite this edge's observation.
         const seen = e.seen;
@@ -402,6 +421,7 @@ export class Engine {
       const stale = this.stale(n);
       if (stale) this.event("repairBegin", { nodeId });
       if (!stale || this.repair(n)) {
+        if (stale) this.repairStats[2] = this.repairStats[2]! + 1;
         if (stale) this.event("repairEnd", { nodeId, outcome: "aligned" });
         this.event("forceEnd", { edgeId });
         this.totals[5]++;
@@ -442,5 +462,52 @@ export class Engine {
     this.event("updateEdge", { edgeId });
     this.logEdge(e);
     return value;
+  }
+
+  private pending: string | undefined;
+  private readonly baselines = new Map<string, { end: number; sites: Map<string, Sample> }>();
+
+  checkpoint<T>(root: Thunk<T>): Checkpoint | undefined {
+    if (!this.logging) return;
+    if (this.frames.length || this.pending !== root.name)
+      throw new Error("expected last completed outer force");
+    this.pending = undefined;
+    const prior = this.baselines.get(root.name);
+    const sites = new Map<string, Sample>();
+    const comparisons: Checkpoint["comparisons"] = [];
+    for (const [name, n] of this.nodes) {
+      const old = prior?.sites.get(name);
+      const ready = !n.body || !!n.result;
+      const value = n.body ? n.result?.value : n.key;
+      sites.set(name, { id: n.id, ready, value });
+      const relation = !ready ? "unevaluated" : !old ? "new" : !old.ready ?
+        "unknown" : this.equal(old.value, value) ? "same" : "changed";
+      comparisons.push({ before: old?.id ?? null, after: n.id,
+        kind: n.body ? "result" : "cell", relation });
+    }
+    const eventCount = this.log.events.length;
+    const cp = { eventCount, previousEventCount: prior?.end ?? null,
+      root: this.lookup(root.name).id, comparisons };
+    this.baselines.set(root.name, { end: eventCount, sites });
+    (this.log.checkpoints ??= []).push(cp);
+    return JSON.parse(JSON.stringify(cp));
+  }
+
+  standingGroup() {
+    const live = new Set<() => unknown>();
+    const engine = this;
+    function observe<T>(root: Thunk<T>) {
+      const read = () => engine.force(root);
+      read();
+      live.add(read);
+      return {
+        release() { live.delete(read); },
+        value(): T {
+          if (!live.has(read)) throw new Error("released observer");
+          return read();
+        },
+      };
+    }
+    return { observe, stabilize() { for (const read of live) read(); } };
   }
 }
