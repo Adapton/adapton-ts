@@ -154,3 +154,12 @@ histories and all outputs against the standard and from-scratch oracles.
 Algorithms adapted from [adapton-ml](https://github.com/Adapton/adapton-ml)
 and the [consensus drivers](https://github.com/Adapton/adapton-consensus).
 Licensed under Apache-2.0.
+
+
+## Standing Demand (v9)
+
+Create a group with `engine.standingGroup()`. Use `group.observe(root)`, `handle.value()`, `group.stabilize()` and `handle.release()`. Read `engine.countsV8()` or capture `engine.checkpoint(root)` after an outer force. Observe forces a root before registering it. Stabilization forces live registrations in order, including duplicates. Release affects just one registration. Discard a failed session. Keep published values immutable for settled comparisons.
+
+Run `python3 tests/standing.py ../consensus` after the normal build with the consensus checkout at v9. The driver checks the six v8 count windows and both v9 observer scripts against ordinary demands.
+
+For timing without counters, use `{counts: false}` with history disabled. Run `python3 tests/v8.py ../consensus` for the settled fixtures and `python3 tests/mixed.py ../consensus` for ordered failures and the shared Problems panel. The mixed checker uses a flat context with one input cell per definition. It checks both programs against fresh answers, and compares histories and counts with ordinary demand on the same graph.
