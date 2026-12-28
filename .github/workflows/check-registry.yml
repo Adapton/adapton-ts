@@ -1,0 +1,18 @@
+name: Registry readiness
+on:
+  push:
+    branches: [release/registry-check-v9]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          HAS_NPM_TOKEN: ${{ secrets.NPM_TOKEN != '' }}
+          HAS_NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN != '' }}
+          HAS_NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN != '' }}
+        run: |
+          env | grep '^HAS_'
+          code=$(curl -sS -o pkg.json -w '%{http_code}' 'https://registry.npmjs.org/@adapton%2fcore')
+          echo "Registry response $code"
+          if [[ $code == 200 ]]; then jq '{name,"dist-tags",repository}' pkg.json; fi
