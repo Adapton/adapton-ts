@@ -55,6 +55,7 @@ export interface History {
 }
 export interface Options {
   history?: boolean;
+  counts?: boolean;
   equal?: (a: unknown, b: unknown) => boolean;
   show?: (x: unknown) => string;
 }
@@ -121,6 +122,7 @@ export class Engine {
   private readonly incoming = new Map<string, Set<Edge>>();
   private readonly frames: Node[] = [];
   private readonly log: History = { events: [], nodes: [], edges: [] };
+  private readonly counting: boolean;
   private readonly logging: boolean;
   private readonly equal: (a: unknown, b: unknown) => boolean;
   private readonly show: (x: unknown) => string;
@@ -135,6 +137,7 @@ export class Engine {
 
   constructor(options: Options = {}) {
     this.logging = options.history ?? false;
+    this.counting = this.logging || (options.counts ?? true);
     this.equal = options.equal ?? structuralEqual;
     this.show =
       options.show ??
@@ -206,7 +209,7 @@ export class Engine {
       );
       this.event("addEdge", { edgeId: edge.id });
     }
-    this.totals[1]++;
+    if (this.counting) this.totals[1]++;
     return value;
   }
   /** A key identifies the body and all varying captures under this name. */
@@ -220,7 +223,7 @@ export class Engine {
   }
   force<T>(t: Thunk<T>): T {
     const result = this.demand(this.lookup(t.name));
-    this.totals[2]++;
+    if (this.counting) this.totals[2]++;
     if (this.logging && !this.frames.length) this.pending = t.name;
     return result as T;
   }
@@ -305,7 +308,7 @@ export class Engine {
     n.trace = [];
   }
   private mark(e: Edge, dirty: boolean) {
-    if (e.source !== top) {
+    if (this.counting && e.source !== top) {
       const i = dirty ? 0 : 1;
       this.repairStats[i] = this.repairStats[i]! + 1;
     }
@@ -375,7 +378,7 @@ export class Engine {
     if (!poke) {
       if (this.tracking())
         this.event("addEdge", { edgeId: this.link(n.id, "put", key).id });
-      this.totals[0]++;
+      if (this.counting) this.totals[0]++;
     }
     if (changed && old) this.signal(n);
   }
@@ -387,7 +390,7 @@ export class Engine {
     do {
       for (const e of n.trace) {
         if (!e.dirty) continue;
-        this.repairStats[3] = this.repairStats[3]! + 1;
+        if (this.counting) this.repairStats[3] = this.repairStats[3]! + 1;
         const target = this.lookup(e.target[0]);
         // Recursive repair may overwrite this edge's observation.
         const seen = e.seen;
@@ -421,10 +424,10 @@ export class Engine {
       const stale = this.stale(n);
       if (stale) this.event("repairBegin", { nodeId });
       if (!stale || this.repair(n)) {
-        if (stale) this.repairStats[2] = this.repairStats[2]! + 1;
+        if (this.counting && stale) this.repairStats[2] = this.repairStats[2]! + 1;
         if (stale) this.event("repairEnd", { nodeId, outcome: "aligned" });
         this.event("forceEnd", { edgeId });
-        this.totals[5]++;
+        if (this.counting) this.totals[5]++;
         return cached.value;
       }
       this.unlink(n);
@@ -433,8 +436,8 @@ export class Engine {
       this.logNode(n);
       this.event("addNode", { nodeId: n.id });
       this.event("repairEnd", { nodeId, outcome: "reevaluated" });
-      this.totals[4]++;
-    } else this.totals[3]++;
+      if (this.counting) this.totals[4]++;
+    } else if (this.counting) this.totals[3]++;
     if (this.frames.includes(n)) throw new Error("Cyclic demand for " + x);
     const start = this.time,
       outer = this.scope;
