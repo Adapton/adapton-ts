@@ -5,6 +5,7 @@ on:
     paths-ignore: ['**/*.md', '**/*.svg', '**/*.png']
   pull_request:
     paths-ignore: ['**/*.md', '**/*.svg', '**/*.png']
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
@@ -38,24 +39,33 @@ jobs:
           python3 tests/v8.py ../consensus
           python3 tests/mixed.py ../consensus
           python3 tests/check.py ../consensus | tee -a "$GITHUB_STEP_SUMMARY"
-          npm pack
-          mkdir "$RUNNER_TEMP/consumer"
-          npm install --prefix "$RUNNER_TEMP/consumer" "$PWD/adapton-core-0.1.0.tgz"
-          cd "$RUNNER_TEMP/consumer"
-          node --input-type=module -e 'import { Engine } from "@adapton/core"; new Engine()'
-  tag:
-    needs: consensus
-    if: >-
-      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-      github.event.before == '00fc6d16058ab82147eb6802e41a82838cb64fcf' &&
-      startsWith(github.event.head_commit.message, 'Release v0.1.0 for consensus v4')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Create v0.1.0 on the tested commit
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Exercise Standing Demand from a clean package install
+        working-directory: self
+        shell: bash
         run: |
-          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
-            -f ref=refs/tags/v0.1.0 -f sha="$GITHUB_SHA"
+          mkdir "$RUNNER_TEMP/consumer" package-out
+          npm pack --pack-destination package-out
+          npm publish --dry-run --ignore-scripts --access public ./package-out/*.tgz
+          npm install --ignore-scripts --prefix "$RUNNER_TEMP/consumer" "$PWD"/package-out/*.tgz
+          cd "$RUNNER_TEMP/consumer"
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { Engine } from "@adapton/core";
+          const g = new Engine();
+          const x = g.cell("input", 20);
+          const root = g.thunk("double", x, () => 2 * g.get(x));
+          const group = g.standingGroup();
+          const h = group.observe(root);
+          assert.equal(h.value(), 40);
+          g.put(x, 21);
+          group.stabilize();
+          assert.equal(h.value(), 42);
+          h.release();
+          assert.equal(g.force(root), 42);
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distributions
+          path: self/package-out/*
+          if-no-files-found: error
+          overwrite: true

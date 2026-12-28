@@ -3,6 +3,12 @@
 TypeScript for named, demand-driven incremental computation. The ES2022
 modules have no runtime dependencies and run in browsers and Node.js.
 
+Version 0.2.0 supports [Adapton consensus v9](https://github.com/Adapton/adapton-consensus/tree/v9), including Standing Demand.
+
+```sh
+npm install @adapton/core@0.2.0
+```
+
 ```ts
 import { Engine } from "@adapton/core";
 
@@ -53,9 +59,9 @@ measured medians. The vertical scale varies by panel.
 
 | 4,096 values | 8,192 values |
 |---|---|
-| ![4,096 values](bench/4096.svg) | ![8,192 values](bench/8192.svg) |
+| ![4,096 values](https://raw.githubusercontent.com/Adapton/adapton-ts/v0.2.0/bench/4096.svg) | ![8,192 values](https://raw.githubusercontent.com/Adapton/adapton-ts/v0.2.0/bench/8192.svg) |
 | **16,384 values** | **32,768 values** |
-| ![16,384 values](bench/16384.svg) | ![32,768 values](bench/32768.svg) |
+| ![16,384 values](https://raw.githubusercontent.com/Adapton/adapton-ts/v0.2.0/bench/16384.svg) | ![32,768 values](https://raw.githubusercontent.com/Adapton/adapton-ts/v0.2.0/bench/32768.svg) |
 
 The first three result columns give the earliest **measured edit count**
 at which the median DCG time beats a full sort and stays ahead at every
@@ -69,7 +75,7 @@ crossover through edit 16. The last four columns are total milliseconds at edit 
 | 16,384 | 0 | 0 | 0 | 82.95 | 3.29 | 7.79 | 11.95 |
 | 32,768 | 0 | 0 | 1 | 136.69 | 6.48 | 9.59 | 26.48 |
 
-This [benchmark](bench/) uses a balanced merge tree with 256-value leaves.
+This [benchmark](https://github.com/Adapton/adapton-ts/tree/v0.2.0/bench/) uses a balanced merge tree with 256-value leaves.
 It follows the [Rust crossover plots](https://github.com/Adapton/adapton-rs#crossover-plots)
 in presentation. The fixed blocks and point replacements differ from report 94
 and the shared consensus experiments. Prefix comparisons combine reduced demand
@@ -89,12 +95,12 @@ Timing includes applying edits and retaining each output, excludes input
 generation and verification, and uses history off. Every prefix was checked
 element for element against the corresponding fresh sort after timing.
 
-For each size, [the runner](bench/run.py) discards one warm-up round and measures
+For each size, [the runner](https://github.com/Adapton/adapton-ts/blob/v0.2.0/bench/run.py) discards one warm-up round and measures
 five seeds (11–15), rotating strategy order and shuffling checkpoints.
 Each checkpoint starts a fresh graph. Input values follow the Park–Miller
 recurrence (multiplier 48271). Edit i, starting at zero, writes −i−1 to
 block (11 + 37i) modulo the block count. The 10% demand rounds down.
-[Raw nanoseconds](bench/samples.csv) include runtime and GC noise.
+[Raw nanoseconds](https://github.com/Adapton/adapton-ts/blob/v0.2.0/bench/samples.csv) include runtime and GC noise.
 
 Measured on a shared Linux Xeon Platinum 8573C host with Node 24.24.0.
 Use these results for comparisons within this port. Near ties can change
@@ -130,7 +136,7 @@ Only the test runner uses Node file APIs.
 
 ## Verify
 
-CI uses [`consensus-ref`](consensus-ref) to select the [adapton-consensus](https://github.com/Adapton/adapton-consensus) checkout.
+CI uses [`consensus-ref`](https://github.com/Adapton/adapton-ts/blob/v0.2.0/consensus-ref) to select the [adapton-consensus](https://github.com/Adapton/adapton-consensus) checkout.
 Run the shared experiments with that checkout to reproduce the check. The checker compares
 outputs with fresh computations and normalized DCG histories with the standard.
 Timing and crossover points are measured separately.
