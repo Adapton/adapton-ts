@@ -45,7 +45,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/consumer" package-out
           npm pack --pack-destination package-out
-          npm publish --dry-run --ignore-scripts --access public package-out/*.tgz
+          npm publish --dry-run --ignore-scripts --access public ./package-out/*.tgz
           npm install --ignore-scripts --prefix "$RUNNER_TEMP/consumer" "$PWD"/package-out/*.tgz
           cd "$RUNNER_TEMP/consumer"
           node --input-type=module <<'JS'

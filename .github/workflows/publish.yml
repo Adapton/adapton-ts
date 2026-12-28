@@ -55,7 +55,7 @@ jobs:
       - name: Publish to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --ignore-scripts --provenance --access public dist/adapton-core-0.2.0.tgz
+        run: npm publish --ignore-scripts --provenance --access public ./dist/adapton-core-0.2.0.tgz
       - name: Verify registry integrity
         run: |
           expected="sha512-$(openssl dgst -sha512 -binary dist/*.tgz | openssl base64 -A)"
