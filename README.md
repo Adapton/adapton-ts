@@ -1,5 +1,7 @@
 # adapton-ts
 
+[Run the type checker and explore the experiment drivers](EXAMPLES.md)
+
 TypeScript for named, demand-driven incremental computation. The ES2022
 modules have no runtime dependencies and run in browsers and Node.js.
 
